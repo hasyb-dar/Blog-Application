@@ -113,10 +113,9 @@
         </div>
 
         <div class="actions">
-            <button class="btn" type="submit">Save</button>
-            <a class="cancel"
-               th:href="${postId != null} ? @{/posts/{id}/edit(id=${postId})} : @{/posts}">Cancel</a>
-        </div>
+        <button class="btn" type="submit">Save</button>
+        <a class="cancel" th:href="@{/posts/{id}(id=${postId})}">Cancel</a>
+    </div>
     </form>
 
 </div>

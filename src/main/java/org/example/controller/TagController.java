@@ -51,7 +51,7 @@ public class TagController {
             model.addAttribute("tag", tagService.findById(id));
             model.addAttribute("name", name);
             model.addAttribute("postId", postId);                                                                         //post edit p
-            model.addAttribute("error", error);
+           model.addAttribute("error", error);
             return "tags/form";
         }
         return back(postId);

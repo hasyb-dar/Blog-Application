@@ -3,7 +3,7 @@
 <head><meta charset="UTF-8"><title th:text="${errorTitle}">Error</title></head>
 <body>
 
-<h1 th:text="${errorTitle}">Error</h1>
+<h1 th:text="${errorTitle != null} ? ${errorTitle} : ${status + ' - ' + error}">Error</h1>
 
 <p th:text="${errorMessage}"></p>
 
