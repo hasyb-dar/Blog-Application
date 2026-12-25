@@ -50,7 +50,7 @@ public class Post {
     )
     private Set<Tag> tags = new HashSet<>();
 
-    @OneToMany(mappedBy = "post")
+    @OneToMany(mappedBy = "post")//e
     private List<Comment> comments = new ArrayList<>();
 
     @ManyToOne
