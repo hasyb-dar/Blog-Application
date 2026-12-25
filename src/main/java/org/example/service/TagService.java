@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -29,16 +30,20 @@ public class TagService {
 
     @Transactional
     public String rename(Long id, String newName) {
-        Tag tag = findById(id);
-        String name = newName == null ? "" : newName.trim().toLowerCase();
 
-        boolean taken = tagRepository.findByNameIgnoreCase(name)
-                .filter(other -> !other.getId().equals(id))
-                .isPresent();
-        if (taken) {
-            return "A tag named '" + name + "' already exists";
+        Tag tag = findById(id);
+        String name = "";
+        if (newName != null) {
+            name = newName.trim().toLowerCase();
         }
-        tag.setName(name);          // existing row, so this is an UPDATE
+        Optional<Tag> optionalTag = tagRepository.findByNameIgnoreCase(name);
+        if (optionalTag.isPresent()) {
+            Tag existingTag = optionalTag.get();
+            if (!existingTag.getId().equals(id)) {
+                return "A tag named '" + name + "' already exists";
+            }
+        }
+        tag.setName(name);
         tagRepository.save(tag);
         return null;
     }

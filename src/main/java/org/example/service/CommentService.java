@@ -52,13 +52,7 @@ public class CommentService {
         existing.setName(form.getName());
         existing.setEmail(form.getEmail());
         existing.setText(form.getText());
-
-        System.out.println("Comment Object:" + existing.getName() +" created "  + existing.getCreatedAt() + "updates  "+ existing.getUpdatedAt());
-
-
         commentRepository.save(existing);
-        System.out.println("Cmment Object:" + existing.getName() +" created" + existing.getCreatedAt() + "updares "+ existing.getUpdatedAt());
-
         return existing.getPost().getId();
 
     }

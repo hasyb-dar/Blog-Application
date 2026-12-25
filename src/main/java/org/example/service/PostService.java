@@ -92,12 +92,6 @@ public class PostService {
         postRepository.delete(existing);
     }
 
-//    public List<Post> search(String keyword) {
-//        if (keyword == null || keyword.isBlank()) {
-//            return postRepository.findAll();
-//        }
-//        return postRepository.searchByTitleOrAuthor(keyword.trim());
-//    }
 
     public List<String> getAuthors() {
 
@@ -115,8 +109,6 @@ public class PostService {
 
         return result;
     }
-
-
 
     public List<String> getTagNames() {
         return tagRepository.findAllNames();
