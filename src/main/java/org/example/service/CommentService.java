@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Optional;
+
 @Service
 @RequiredArgsConstructor
 public class CommentService {
@@ -29,9 +31,19 @@ public class CommentService {
     }
 
     public Comment findById(Long id) {
-        return commentRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Comment not found"));
+        Optional<Comment> optionalComment = commentRepository.findById(id);
+        if (optionalComment.isPresent()) {
+            return optionalComment.get();
+        } else {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Comment not found");
+        }
     }
+
+//    public Comment findById(Long id) {
+//        return commentRepository.findById(id)
+//                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Comment not found"));
+//    }
+
 
     @Transactional
     public Long update(Long id, Comment form, Authentication auth) {
