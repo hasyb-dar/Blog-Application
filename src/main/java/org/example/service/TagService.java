@@ -40,7 +40,7 @@ public class TagService {
         if (optionalTag.isPresent()) {
             Tag existingTag = optionalTag.get();
             if (!existingTag.getId().equals(id)) {
-                return "A tag named '" + name + "' already exists";
+                return "A tag name '" + name + "' already exists";
             }
         }
         tag.setName(name);
