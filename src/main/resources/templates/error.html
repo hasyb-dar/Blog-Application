@@ -1,11 +1,14 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><title th:text="${errorTitle}">Error</title></head>
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${errorTitle != null} ? ${errorTitle} : ${status + ' - ' + error}">Error</title>
+</head>
 <body>
 
 <h1 th:text="${errorTitle != null} ? ${errorTitle} : ${status + ' - ' + error}">Error</h1>
 
-<p th:text="${errorMessage}"></p>
+<p th:text="${errorMessage != null} ? ${errorMessage} : ${message}"></p>
 
 <a th:href="@{/posts}">Back to Posts</a>
 

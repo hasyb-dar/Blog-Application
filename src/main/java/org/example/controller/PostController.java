@@ -34,7 +34,7 @@ public class PostController {
         if (!access.isAdmin(auth)) {
             post.setAuthor(userRepository.findByEmail(auth.getName()).orElseThrow().getName());//see
         }
-        model.addAttribute("post", post);
+       model.addAttribute("post", post);
         return "posts/form";
     }
 
