@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Edit tag</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #222;
+            --muted: #555;
+            --line: #222;
+            --link: #1e9bf0;
+            --danger: #c0392b;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 24px 32px 48px;
+            color: var(--ink);
+            background: #fff;
+            font-family: "Source Sans 3", "Segoe UI", Arial, sans-serif;
+            line-height: 1.4;
+        }
+        .page { max-width: 940px; margin: 0 auto; }
+        a { color: var(--link); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        .site-header { display: flex; justify-content: space-between; align-items: center; }
+        .site-header .brand { color: var(--ink); font-size: 1.05rem; }
+
+        h1 {
+            text-align: center;
+            font-size: 3rem;
+            font-weight: 400;
+            margin: 40px 0 36px;
+        }
+
+        form { max-width: 500px; margin: 0 auto; }
+        .error-box {
+            max-width: 500px;
+            margin: 0 auto 20px;
+            padding: 10px 14px;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            font-size: .95rem;
+        }
+        .field { margin-bottom: 24px; }
+        .field label {
+            display: block;
+            margin-bottom: 4px;
+            font-size: .9rem;
+            color: var(--muted);
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid var(--line);
+            border-radius: 0;
+            background: #fff;
+            font: inherit;
+            font-size: 1.1rem;
+        }
+
+        .actions {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .btn {
+            padding: 10px 28px;
+            border: 1px solid var(--line);
+            background: #fff;
+            font: inherit;
+            cursor: pointer;
+        }
+        .btn:hover { background: #f2f2f2; }
+        .cancel { font-size: .9rem; }
+
+        a:focus-visible, button:focus-visible, input:focus-visible {
+            outline: 2px solid var(--link);
+            outline-offset: 2px;
+        }
+
+        @media (max-width: 720px) {
+            body { padding: 16px; }
+            h1 { font-size: 2.2rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+
+    <header class="site-header">
+        <a class="brand" th:href="@{/posts}">My Blog Application</a>
+        <a th:href="@{/login}">Login</a>
+    </header>
+
+    <h1>Edit tag</h1>
+
+    <p class="error-box" th:if="${error}" th:text="${error}"></p>
+
+    <form th:action="@{/tags/{id}(id=${tag.id})}" method="post">
+        <input type="hidden" name="postId" th:value="${postId}">
+
+        <div class="field">
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" maxlength="50" required
+                   th:value="${name != null} ? ${name} : ${tag.name}">
+        </div>
+
+        <div class="actions">
+            <button class="btn" type="submit">Save</button>
+            <a class="cancel"
+               th:href="${postId != null} ? @{/posts/{id}/edit(id=${postId})} : @{/posts}">Cancel</a>
+        </div>
+    </form>
+
+</div>
+</body>
+</html>

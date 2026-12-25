@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${post.id} == null ? 'New post' : 'Edit post'">Post Form</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #222;
+            --muted: #555;
+            --line: #222;
+            --link: #1e9bf0;
+            --danger: #c0392b;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 24px 32px 48px;
+            color: var(--ink);
+            background: #fff;
+            font-family: "Source Sans 3", "Segoe UI", Arial, sans-serif;
+            line-height: 1.4;
+        }
+        .page { max-width: 940px; margin: 0 auto; }
+        a { color: var(--link); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        h1 {
+            text-align: center;
+            font-size: 3rem;
+            font-weight: 400;
+            margin: 16px 0 36px;
+        }
+
+        .field { margin-bottom: 24px; }
+        .field label.lbl {
+            display: block;
+            margin-bottom: 4px;
+            font-size: .9rem;
+            color: var(--muted);
+        }
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid var(--line);
+            border-radius: 0;
+            background: #fff;
+            font: inherit;
+            font-size: 1.1rem;
+        }
+        textarea {
+            min-height: 380px;
+            resize: vertical;
+            line-height: 1.3;
+        }
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+        /* ---------- edit-page tag manager ---------- */
+        .tag-box { border: 1px solid var(--line); padding: 12px 14px; }
+        .tag-list { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+        .tag-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid var(--line);
+            padding: 3px 10px;
+            font-size: .95rem;
+        }
+        .tag-chip a, .tag-chip button { font-size: .8rem; }
+        .tag-chip button {
+            border: 0; background: none; padding: 0;
+            color: var(--danger); font-family: inherit; cursor: pointer;
+        }
+        .tag-chip button:hover { text-decoration: underline; }
+        .tag-add { display: flex; gap: 10px; }
+        .tag-add input { flex: 1; }
+        .muted { color: var(--muted); margin: 0 0 12px; }
+
+        .btn {
+            padding: 10px 28px;
+            border: 1px solid var(--line);
+            background: #fff;
+            font: inherit;
+            cursor: pointer;
+        }
+        .btn:hover { background: #f2f2f2; }
+        .btn-small { padding: 6px 14px; font-size: .9rem; }
+
+        .actions {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .published { display: inline-flex; align-items: center; gap: 8px; font-size: .95rem; }
+        .cancel { font-size: .9rem; }
+
+        a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+            outline: 2px solid var(--link);
+            outline-offset: 2px;
+        }
+
+        @media (max-width: 720px) {
+            body { padding: 16px; }
+            h1 { font-size: 2.2rem; }
+            .row { grid-template-columns: 1fr; gap: 0; }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+
+    <h1 th:text="${post.id} == null ? 'New post' : 'Edit post'">New post</h1>
+
+    <form id="post-form"
+          th:action="${post.id} == null ? @{/posts/save} : @{/posts/{id}/edits(id=${post.id})}"
+          th:object="${post}" method="post">
+<!--        <input th:if="${post.id != null}"-->
+<!--               type="hidden"-->
+<!--               name="_method"-->
+<!--               value="put">-->
+
+        <div class="field">
+            <label class="lbl" for="title">Title</label>
+            <input type="text" id="title" th:field="*{title}" placeholder="Title" required>
+        </div>
+
+        <div class="row">
+            <div class="field">
+                <label class="lbl" for="author">Author</label>
+                <input type="text" id="author" th:field="*{author}" placeholder="Author"
+                       th:disabled="${!isAdmin}" th:required="${isAdmin}">
+            </div>
+            <div class="field">
+                <label class="lbl" for="excerpt">Excerpt (optional)</label>
+                <input type="text" id="excerpt" th:field="*{excerpt}" maxlength="500" placeholder="Short summary">
+            </div>
+        </div>
+
+        <!-- create page: type tags -->
+        <div class="field" th:if="${post.id == null}">
+            <label class="lbl" for="tagNames">Tags (comma separated)</label>
+            <input type="text" id="tagNames" name="tagNames" autocomplete="off"
+                   placeholder="Tags: java, spring, thymeleaf">
+        </div>
+
+        <!-- edit page: manage tags -->
+        <div class="field" th:if="${post.id != null}">
+            <span class="lbl" style="display:block;margin-bottom:4px;font-size:.9rem;color:var(--muted);">Tags</span>
+            <div class="tag-box">
+                <div class="tag-list">
+                    <span class="tag-chip" th:each="t : ${post.tags}">
+                        <b th:text="${t.name}"></b>
+                        <a th:href="@{/tags/{id}/edit(id=${t.id}, postId=${post.id})}">edit</a>
+                        <button type="submit" th:attr="form='delete-tag-' + ${t.id}">delete</button>
+                    </span>
+                </div>
+                <p class="muted" th:if="${post.tags.isEmpty()}">No tags yet.</p>
+
+                <div class="tag-add">
+                    <input type="text" name="tagNames" form="add-tags-form"
+                           placeholder="Add tags: java, spring" autocomplete="off">
+                    <button class="btn btn-small" type="submit" form="add-tags-form">Add tags</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="field">
+            <label class="lbl" for="content">Content</label>
+            <textarea id="content" th:field="*{content}" required></textarea>
+        </div>
+
+        <div class="actions">
+            <label class="published">
+                <input type="checkbox" th:field="*{published}"> Published
+            </label>
+            <button class="btn" type="submit" th:text="${post.id} == null ? 'Publish' : 'Save'">Publish</button>
+            <a class="cancel" th:href="@{/posts}">Cancel</a>
+        </div>
+    </form>
+
+    <!-- empty helper forms (the buttons above submit them via the form attribute) -->
+    <th:block th:if="${post.id != null}">
+        <form id="add-tags-form" th:action="@{/posts/{id}/tags(id=${post.id})}" method="post"></form>
+
+        <form th:each="t : ${post.tags}" th:id="'delete-tag-' + ${t.id}"
+              th:action="@{/tags/{id}/delete(id=${t.id})}" method="post"
+              onsubmit="return confirm('Delete this tag? It will be removed from ALL posts.');">
+            <input type="hidden" name="postId" th:value="${post.id}">
+        </form>
+    </th:block>
+
+</div>
+</body>
+</html>

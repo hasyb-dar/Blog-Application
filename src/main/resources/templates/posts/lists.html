@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Blog Application</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #222;
+            --muted: #555;
+            --line: #222;
+            --link: #1e9bf0;
+            --bg: #fff;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 24px 32px 40px;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: "Source Sans 3", "Segoe UI", Arial, sans-serif;
+            line-height: 1.4;
+        }
+        .page { max-width: 1000px; margin: 0 auto; }
+
+        /* ---------- header ---------- */
+        .site-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .site-header h1 {
+            margin: 0;
+            font-size: 2.4rem;
+            font-weight: 400;
+        }
+        .site-header h1 a { color: inherit; text-decoration: none; }
+        .header-actions { display: flex; align-items: center; gap: 24px; }
+
+        .search-form { display: flex; align-items: center; gap: 8px; }
+        .search-form input[type="text"] {
+            width: 200px;
+            padding: 6px 14px;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            font: inherit;
+            font-size: .9rem;
+        }
+        .search-form button {
+            padding: 6px 12px;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            background: #fff;
+            font: inherit;
+            font-size: .85rem;
+            cursor: pointer;
+        }
+        .search-form button:hover { background: #f2f2f2; }
+        .link { color: var(--link); text-decoration: none; font-size: 1.1rem; }
+        .link:hover { text-decoration: underline; }
+        .link-small { font-size: .9rem; }
+
+        /* ---------- toolbar (filter + sort) ---------- */
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 20px 0 22px;
+        }
+        .toolbar form { display: flex; gap: 10px; flex-wrap: wrap; }
+        .toolbar-right { display: flex; gap: 10px; flex-wrap: wrap; margin-left: auto; }
+        select {
+            padding: 7px 10px;
+            border: 1px solid var(--line);
+            background: #fff;
+            font: inherit;
+            font-size: .9rem;
+            min-width: 150px;
+        }
+
+        /* ---------- cards ---------- */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+        }
+        .card {
+            border: 1px solid var(--line);
+            padding: 16px 18px 12px;
+            display: flex;
+            flex-direction: column;
+            min-height: 170px;
+        }
+        .card h2 {
+            margin: 0 0 4px;
+            font-size: 1.7rem;
+            font-weight: 400;
+        }
+        .card h2 a { color: inherit; text-decoration: none; }
+        .card h2 a:hover { text-decoration: underline; }
+        .meta { font-size: .85rem; color: var(--muted); margin-bottom: 12px; }
+        .draft { margin-left: 8px; padding: 0 6px; border: 1px solid var(--muted); font-size: .75rem; }
+        .excerpt { font-size: .9rem; margin: 0 0 10px; flex: 1; }
+        .tags a {
+            font-size: .8rem;
+            color: var(--link);
+            text-decoration: none;
+            margin-right: 8px;
+        }
+        .tags a:hover { text-decoration: underline; }
+        .card-actions {
+            margin-top: 10px;
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            font-size: .85rem;
+        }
+        .card-actions a { color: var(--link); text-decoration: none; }
+        .card-actions a:hover { text-decoration: underline; }
+        .card-actions form { display: inline; margin: 0; }
+        .card-actions button {
+            border: 0; background: none; padding: 0;
+            color: #c0392b; font: inherit; cursor: pointer;
+        }
+        .card-actions button:hover { text-decoration: underline; }
+
+        .empty { grid-column: 1 / -1; text-align: center; padding: 40px 0; color: var(--muted); }
+
+        /* ---------- pagination ---------- */
+        .pager {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 26px;
+            font-size: 1.2rem;
+        }
+        .pager a { color: var(--ink); text-decoration: none; }
+        .pager a:hover { text-decoration: underline; }
+        .pager .disabled { color: #aaa; }
+
+        a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible {
+            outline: 2px solid var(--link);
+            outline-offset: 2px;
+        }
+
+        @media (max-width: 720px) {
+            body { padding: 16px; }
+            .grid { grid-template-columns: 1fr; }
+            .toolbar-right { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <header class="site-header">
+        <h1><a th:href="@{/posts}">My Blog Application</a></h1>
+        <div class="header-actions">
+            <div class="search-form">
+                <input type="text" name="keyword" form="list-form" th:value="${keyword}"
+                       placeholder="Search title, content, author, tag" aria-label="Search posts">
+                <button type="submit" form="list-form">Search</button>
+            </div>
+            <a class="link" sec:authorize="hasAnyRole('AUTHOR','ADMIN')" th:href="@{/posts/create}">+ New Post</a>
+            <a class="link" sec:authorize="!isAuthenticated()" th:href="@{/login}">Login</a>
+            <span sec:authorize="isAuthenticated()">
+                <span sec:authentication="name"></span>
+                <form th:action="@{/logout}" method="post" style="display:inline">
+                <button type="submit">Logout</button>
+                </form>
+            </span>
+        </div>
+    </header>
+
+    <form id="list-form" class="toolbar" th:action="@{/posts}" method="get">
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <select name="author" aria-label="Filter by author" onchange="this.form.submit()">
+                <option value="">All authors</option>
+                <option th:each="a : ${authors}" th:value="${a}" th:text="${a}"
+                        th:selected="${a == author}"></option>
+            </select>
+            <select name="date" aria-label="Filter by date" onchange="this.form.submit()">
+                <option value="">All dates</option>
+                <option th:each="d : ${dates}" th:value="${d}" th:text="${d}"
+                        th:selected="${d == date}"></option>
+            </select>
+            <select name="tag" aria-label="Filter by tag" onchange="this.form.submit()">
+                <option value="">All tags</option>
+                <option th:each="t : ${allTags}" th:value="${t}" th:text="${t}"
+                        th:selected="${t == tag}"></option>
+            </select>
+        </div>
+        <div class="toolbar-right">
+            <select name="order" aria-label="Sort posts" onchange="this.form.submit()">
+                <option value="desc" th:selected="${order == 'desc'}">Newest first</option>
+                <option value="asc" th:selected="${order == 'asc'}">Oldest first</option>
+            </select>
+            <a class="link link-small" th:href="@{/posts}" style="align-self:center;">Clear</a>
+        </div>
+    </form>
+
+<!--    &lt;!&ndash; Header: title, search, login &ndash;&gt;-->
+<!--    <header class="site-header">-->
+<!--        <h1><a th:href="@{/posts}">My Blog Application</a></h1>-->
+<!--        <div class="header-actions">-->
+<!--            <form class="search-form" th:action="@{/posts/search}" method="get">-->
+<!--                <input type="text" name="keyword" th:value="${keyword}"-->
+<!--                       placeholder="Search by title or author" aria-label="Search posts">-->
+<!--                <button type="submit">Search</button>-->
+<!--            </form>-->
+<!--            <a class="link" th:href="@{/posts/create}">+ New Post</a>-->
+<!--            <a class="link" th:href="@{/login}">Login</a>-->
+<!--        </div>-->
+<!--    </header>-->
+
+<!--    &lt;!&ndash; Filter + Sort &ndash;&gt;-->
+<!--    <div class="toolbar">-->
+<!--        <form th:action="@{/posts/filter}" method="get">-->
+<!--            <select name="author" aria-label="Filter by author" onchange="this.form.submit()">-->
+<!--                <option value="">All authors</option>-->
+<!--                <option th:each="a : ${authors}" th:value="${a}" th:text="${a}"-->
+<!--                        th:selected="${a == author}"></option>-->
+<!--            </select>-->
+<!--            <select name="date" aria-label="Filter by date" onchange="this.form.submit()">-->
+<!--                <option value="">All dates</option>-->
+<!--                <option th:each="d : ${dates}" th:value="${d}" th:text="${d}"-->
+<!--                        th:selected="${d == date}"></option>-->
+<!--            </select>-->
+<!--            <select name="tag" aria-label="Filter by tag" onchange="this.form.submit()">-->
+<!--                <option value="">All tags</option>-->
+<!--                <option th:each="t : ${allTags}" th:value="${t}" th:text="${t}"-->
+<!--                        th:selected="${t == tag}"></option>-->
+<!--            </select>-->
+<!--            <noscript><button type="submit">Filter</button></noscript>-->
+<!--        </form>-->
+
+<!--        <div class="toolbar-right">-->
+<!--            <form th:action="@{/posts/sort}" method="get">-->
+<!--                <select name="order" aria-label="Sort posts" onchange="this.form.submit()">-->
+<!--                    <option value="desc" th:selected="${order == 'desc'}">Newest first</option>-->
+<!--                    <option value="asc" th:selected="${order == 'asc'}">Oldest first</option>-->
+<!--                </select>-->
+<!--                <noscript><button type="submit">Sort</button></noscript>-->
+<!--            </form>-->
+<!--            <a class="link link-small" th:href="@{/posts}" style="align-self:center;">Clear</a>-->
+<!--        </div>-->
+<!--    </div>-->
+
+    <!-- Post cards -->
+    <main class="grid">
+        <article class="card" th:each="p : ${posts}">
+            <h2><a th:href="@{/posts/{id}(id=${p.id})}" th:text="${p.title}">Title</a></h2>
+            <div class="meta">
+                <span th:text="${p.author}">Author</span>,
+                <span th:text="${#temporals.format(p.createdAt, 'dd/MM/yyyy')}">18/08/2020</span>
+                <span class="draft" th:unless="${p.published}">Draft</span>
+            </div>
+            <p class="excerpt" th:text="${p.excerpt}">Excerpt</p>
+
+            <div class="tags" th:unless="${p.tags.isEmpty()}">
+                <a th:each="t : ${p.tags}" th:href="@{/posts(tag=${t.name})}"
+                   th:text="${t.name}"></a>
+            </div>
+
+            <div class="card-actions">
+                <a th:href="@{/posts/{id}(id=${p.id})}">View</a>
+                <th:block th:if="${@access.canModify(p, #authentication)}">
+                    <a th:href="@{/posts/{id}/edit(id=${p.id})}">Edit</a>
+<!--                    <a th:href="@{/posts/{id}/delete(id=${p.id})}">Delete</a>-->
+                    <a th:href="@{/posts/{id}/delete(id=${p.id})}">Delete</a>
+                </th:block>
+            </div>
+        </article>
+
+        <p class="empty" th:if="${posts.isEmpty()}">No posts found.</p>
+    </main>
+
+    <nav class="pager" th:if="${totalPages != null and totalPages > 1}">
+        <a th:if="${currentPage > 0}"
+           th:href="@{/posts(keyword=${keyword},author=${author},date=${date},tag=${tag},order=${order},page=${currentPage - 1})}">&lt; Previous</a>
+        <span th:unless="${currentPage > 0}" class="disabled">&lt; Previous</span>
+
+        <span th:text="${currentPage + 1} + ' / ' + ${totalPages}"></span>
+
+        <a th:if="${currentPage + 1 < totalPages}"
+           th:href="@{/posts(keyword=${keyword},author=${author},date=${date},tag=${tag},order=${order},page=${currentPage + 1})}">Next &gt;</a>
+        <span th:unless="${currentPage + 1 < totalPages}" class="disabled">Next &gt;</span>
+    </nav>
+
+<!--    <nav class="pager" th:if="${totalPages != null and totalPages > 1}">-->
+<!--        <a th:if="${currentPage > 0}"-->
+<!--           th:href="@{/posts(page=${currentPage - 1})}">&lt; Previous</a>-->
+<!--        <span th:unless="${currentPage > 0}" class="disabled">&lt; Previous</span>-->
+
+<!--        <span th:text="${currentPage + 1} + ' / ' + ${totalPages}"></span>-->
+
+<!--        <a th:if="${currentPage + 1 < totalPages}"-->
+<!--           th:href="@{/posts(page=${currentPage + 1})}">Next &gt;</a>-->
+<!--        <span th:unless="${currentPage + 1 < totalPages}" class="disabled">Next &gt;</span>-->
+<!--    </nav>-->
+
+</div>
+</body>
+</html>

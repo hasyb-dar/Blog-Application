@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${post.title}">Post</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #222;
+            --muted: #555;
+            --line: #222;
+            --link: #1e9bf0;
+            --danger: #c0392b;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 24px 32px 48px;
+            color: var(--ink);
+            background: #fff;
+            font-family: "Source Sans 3", "Segoe UI", Arial, sans-serif;
+            line-height: 1.4;
+        }
+        .page { max-width: 1000px; margin: 0 auto; }
+        a { color: var(--link); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        /* ---------- header ---------- */
+        .site-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .site-header .brand { color: var(--ink); font-size: 1.05rem; }
+        .user-box { display: flex; align-items: center; gap: 12px; }
+        .user-box form { display: inline; margin: 0; }
+        .user-box button {
+            border: 0; background: none; padding: 0;
+            color: var(--link); font: inherit; cursor: pointer;
+        }
+        .user-box button:hover { text-decoration: underline; }
+
+        /* ---------- post ---------- */
+        .post-head { text-align: center; margin: 48px 0 40px; }
+        .post-head h1 {
+            margin: 0 0 8px;
+            font-size: 3.2rem;
+            font-weight: 400;
+            line-height: 1.15;
+        }
+        .byline { font-size: .95rem; color: var(--ink); }
+        .status { margin-left: 8px; padding: 0 6px; border: 1px solid var(--muted); font-size: .75rem; color: var(--muted); }
+        .tags { margin-top: 10px; font-size: .9rem; }
+        .tags a { margin: 0 6px; }
+        .tags .none { color: var(--muted); }
+
+        .post-body { max-width: 920px; margin: 0 auto; }
+        .excerpt { font-style: italic; color: var(--muted); margin: 0 0 18px; }
+        .post-body p.para {
+            margin: 0 0 12px;
+            text-indent: 2.5em;
+            font-size: 1.15rem;
+            line-height: 1.3;
+        }
+
+        .post-links {
+            max-width: 920px;
+            margin: 28px auto 0;
+            display: flex;
+            gap: 16px;
+            font-size: .95rem;
+        }
+
+        /* ---------- comments ---------- */
+        .comments {
+            max-width: 920px;
+            margin: 48px auto 0;
+            padding-top: 20px;
+            border-top: 1px solid var(--line);
+        }
+        .comments h2, .comments h3 { font-weight: 400; margin: 0 0 14px; }
+        .comment { border: 1px solid var(--line); padding: 12px 16px; margin-bottom: 14px; }
+        .comment .who { font-weight: 600; }
+        .comment .when { margin-left: 8px; font-size: .8rem; color: var(--muted); }
+        .comment p { margin: 6px 0 8px; }
+        .comment-actions { display: flex; gap: 14px; font-size: .85rem; align-items: center; }
+        .comment-actions form { display: inline; margin: 0; }
+        .comment-actions button {
+            border: 0; background: none; padding: 0;
+            color: var(--danger); font: inherit; cursor: pointer;
+        }
+        .comment-actions button:hover { text-decoration: underline; }
+        .muted { color: var(--muted); }
+
+        /* ---------- comment form ---------- */
+        .comment-form { margin-top: 28px; }
+        .field { margin-bottom: 14px; }
+        .field label { display: block; margin-bottom: 4px; font-size: .9rem; }
+        .field input[type="text"], .field textarea {
+            width: 100%;
+            max-width: 480px;
+            padding: 8px 10px;
+            border: 1px solid var(--line);
+            font: inherit;
+        }
+        .field textarea { resize: vertical; }
+        .error { display: block; color: var(--danger); font-size: .85rem; margin-top: 3px; }
+        .btn {
+            padding: 8px 18px;
+            border: 1px solid var(--line);
+            background: #fff;
+            font: inherit;
+            cursor: pointer;
+        }
+        .btn:hover { background: #f2f2f2; }
+
+        a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+            outline: 2px solid var(--link);
+            outline-offset: 2px;
+        }
+
+        @media (max-width: 720px) {
+            body { padding: 16px; }
+            .post-head h1 { font-size: 2.2rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+
+    <header class="site-header">
+        <a class="brand" th:href="@{/posts}">My Blog Application</a>
+
+        <!-- CHANGED: Login for visitors, name + Logout for logged-in users -->
+        <a sec:authorize="!isAuthenticated()" th:href="@{/login}">Login</a>
+        <div class="user-box" sec:authorize="isAuthenticated()">
+            <span sec:authentication="name">user</span>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit">Logout</button>
+            </form>
+        </div>
+    </header>
+
+    <!-- Title + byline -->
+    <section class="post-head">
+        <h1 th:text="${post.title}">Blog post title</h1>
+        <div class="byline">
+            <span th:text="${post.author}">Author</span>,
+            <span th:text="${#temporals.format(post.createdAt, 'dd/MM/yyyy')}">18/08/2020</span>
+            <span class="status" th:text="${post.published} ? 'Published' : 'Draft'">Status</span>
+        </div>
+        <div class="tags">
+            <a th:each="t : ${post.tags}" th:href="@{/posts(tag=${t.name})}" th:text="${t.name}"></a>
+            <span class="none" th:if="${post.tags.isEmpty()}">No tags</span>
+        </div>
+    </section>
+
+    <!-- Content: one paragraph per line break -->
+    <article class="post-body">
+        <p class="excerpt" th:if="${post.excerpt != null}" th:text="${post.excerpt}">Excerpt</p>
+
+        <th:block th:each="para : ${#strings.arraySplit(post.content, '&#10;')}">
+            <p class="para" th:unless="${#strings.isEmpty(#strings.trim(para))}" th:text="${para}">Paragraph</p>
+        </th:block>
+    </article>
+
+    <div class="post-links">
+        <!-- CHANGED: Edit only for the post owner or an admin -->
+        <a th:if="${@access.canModify(post, #authentication)}"
+           th:href="@{/posts/{id}/edit(id=${post.id})}">Edit</a>
+        <a th:href="@{/posts}">Back to all posts</a>
+    </div>
+    <form th:if="${@access.canModify(post, #authentication)}"
+          th:action="@{/posts/{id}/tags(id=${post.id})}" method="post"
+          style="max-width:920px; margin:20px auto 0;">
+        <input type="text" name="tagNames" placeholder="java, spring" autocomplete="off">
+        <button class="btn" type="submit">Add tags</button>
+    </form>
+
+    <!-- Comments -->
+    <section class="comments">
+        <h2 id="comments">Comments (<span th:text="${#lists.size(post.comments)}">0</span>)</h2>
+
+        <div class="comment" th:each="c : ${post.comments}">
+            <div>
+                <span class="who" th:text="${c.name}">Name</span>
+                <span class="when" th:text="${#temporals.format(c.createdAt, 'dd/MM/yyyy HH:mm')}"></span>
+            </div>
+            <p th:text="${c.text}">Comment text</p>
+
+            <!-- CHANGED: comment Edit/Delete only for the post owner or an admin -->
+            <div class="comment-actions" th:if="${@access.canModify(post, #authentication)}">
+                <a th:href="@{/comments/{id}/edit(id=${c.id})}">Edit</a>
+                <form th:action="@{/comments/{id}/delete(id=${c.id})}" method="post"
+                      onsubmit="return confirm('Delete this comment?');">
+                    <button type="submit">Delete</button>
+                </form>
+            </div>
+        </div>
+        <p class="muted" th:if="${#lists.isEmpty(post.comments)}">No comments yet.</p>
+
+        <form class="comment-form" th:action="@{/posts/{id}/comments(id=${post.id})}"
+              th:object="${comment}" method="post">
+            <h3>Add a comment</h3>
+            <div class="field">
+                <label for="name">Name</label>
+                <input type="text" id="name" th:field="*{name}">
+                <span class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+            </div>
+            <div class="field">
+                <label for="email">Email</label>
+                <input type="text" id="email" th:field="*{email}">
+                <span class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+            </div>
+            <div class="field">
+                <label for="text">Comment</label>
+                <textarea id="text" th:field="*{text}" rows="4"></textarea>
+                <span class="error" th:if="${#fields.hasErrors('text')}" th:errors="*{text}"></span>
+            </div>
+            <button class="btn" type="submit">Post comment</button>
+        </form>
+    </section>
+
+</div>
+</body>
+</html>

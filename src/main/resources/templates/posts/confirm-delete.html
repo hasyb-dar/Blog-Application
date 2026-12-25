@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<p>Delete "<span th:text="${post.title}"></span>"?</p>
+<form th:action="@{/posts/{id}/delete(id=${post.id})}" method="post">
+    <button type="submit">Yes, delete</button>
+</form>
+<a th:href="@{/posts/{id}(id=${post.id})}">Cancel</a>
+</body>
+</html>
