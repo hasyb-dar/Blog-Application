@@ -20,5 +20,5 @@ public interface TagRepository extends JpaRepository<Tag, Long> {
 
     @Modifying
     @Query(value = "DELETE FROM post_tags WHERE tag_id = :tagId", nativeQuery = true)
-    void removeFromAllPosts(@Param("tagId") Long tagId);
+    void removeFromAllPosts(Long tagId);
 }

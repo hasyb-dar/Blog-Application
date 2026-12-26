@@ -162,9 +162,13 @@ public class PostService {
             return cb.and(predicates.toArray(new Predicate[0]));
         };
 
-        Sort sort = "asc".equalsIgnoreCase(order)
-                ? Sort.by(Sort.Order.asc("publishedAt"), Sort.Order.asc("createdAt"))
-                : Sort.by(Sort.Order.desc("publishedAt"), Sort.Order.desc("createdAt"));
+        Sort sort;
+
+        if (order.equalsIgnoreCase("asc")) {
+            sort = Sort.by("publishedAt", "createdAt").ascending();
+        } else {
+            sort = Sort.by("publishedAt", "createdAt").descending();
+        }
 
         return postRepository.findAll(spec, PageRequest.of(Math.max(page, 0), size, sort));
     }

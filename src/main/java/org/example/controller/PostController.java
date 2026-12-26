@@ -9,7 +9,6 @@ import org.example.repository.UserRepository;
 import org.example.service.AccessService;
 import org.example.service.PostService;
 import org.springframework.data.domain.Page;
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -119,7 +118,7 @@ public class PostController {
     public String listPosts(@RequestParam(defaultValue = "") String keyword,
                             @RequestParam(defaultValue = "") String author,
                             @RequestParam(required = false)
-                            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+                            LocalDate date,
                             @RequestParam(defaultValue = "") String tag,
                             @RequestParam(defaultValue = "desc") String order,
                             @RequestParam(defaultValue = "0") int page,
