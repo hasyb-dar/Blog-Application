@@ -97,16 +97,7 @@ public class PostService {
         return postRepository.findDistinctAuthors();
     }
     public List<LocalDate> getDates() {
-
-        List<java.sql.Date> dates = postRepository.findDistinctDates();
-
-        List<LocalDate> result = new ArrayList<>();
-
-        for (java.sql.Date date : dates) {
-            result.add(date.toLocalDate());
-        }
-
-        return result;
+        return postRepository.findDistinctDates();
     }
 
     public List<String> getTagNames() {
