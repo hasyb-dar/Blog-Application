@@ -14,6 +14,6 @@ public interface PostRepository extends JpaRepository<Post, Long>, JpaSpecificat
     List<String> findDistinctAuthors();
 
     // fills the date dropdown with every created date once
-    @Query(value = "SELECT DISTINCT DATE(created_at) FROM posts ORDER BY DATE(created_at)", nativeQuery = true)
+    @Query("SELECT DISTINCT FUNCTION('DATE', p.createdAt) FROM Post p ORDER BY FUNCTION('DATE', p.createdAt)")
     List<java.sql.Date> findDistinctDates();
 }

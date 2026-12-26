@@ -1,7 +1,6 @@
 package org.example.service;
 
 import lombok.RequiredArgsConstructor;
-import org.example.entity.Post;
 import org.example.entity.Tag;
 import org.example.repository.TagRepository;
 import org.springframework.data.domain.Sort;
