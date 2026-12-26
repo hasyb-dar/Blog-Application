@@ -23,10 +23,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 
 @Service
@@ -57,8 +54,13 @@ public class PostService {
     }
 
     public Post findById(Long id) {
-        return postRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Post not found"));
+        Optional<Post> optionalPost = postRepository.findById(id);
+        if (optionalPost.isPresent()) {
+            return optionalPost.get();
+        } else {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Post not found");
+        }
     }
 
     @Transactional
@@ -136,7 +138,7 @@ public class PostService {
             // search: title, content, author or tag name
             if (keyword != null && !keyword.isBlank()) {
                 String like = "%" + keyword.trim().toLowerCase() + "%";
-                Join<Post, Tag> keywordTag = root.join("tags", JoinType.LEFT);
+                Join<Post, Tag> keywordTag = root.join("tags", JoinType.LEFT); //r f p
                 predicates.add(cb.or(
                         cb.like(cb.lower(root.get("title")), like),
                         cb.like(cb.lower(root.get("content")), like),
@@ -159,11 +161,9 @@ public class PostService {
                 predicates.add(cb.equal(cb.lower(filterTag.get("name")), tag.trim().toLowerCase()));
                 //query.distinct(true);
             }
-            return cb.and(predicates.toArray(new Predicate[0]));
+            return cb.and(predicates.toArray(new Predicate[0]));  //cb.and accepts array only
         };
-
         Sort sort;
-
         if (order.equalsIgnoreCase("asc")) {
             sort = Sort.by("publishedAt", "createdAt").ascending();
         } else {

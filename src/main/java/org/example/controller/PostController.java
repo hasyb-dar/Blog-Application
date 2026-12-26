@@ -2,7 +2,6 @@ package org.example.controller;
 import lombok.RequiredArgsConstructor;
 import org.example.entity.Comment;
 import org.example.entity.Post;
-import org.example.repository.PostRepository;
 import org.example.repository.UserRepository;
 import org.example.service.AccessService;
 import org.example.service.PostService;
@@ -23,7 +22,7 @@ public class PostController {
     private final PostService postService;
     private final AccessService access;
     private final UserRepository userRepository;
-    private final PostRepository postRepository;
+//    private final PostRepository postRepository;
 
     @GetMapping("/create")
     public String showCreateForm(Authentication auth, Model model) {                     //w
