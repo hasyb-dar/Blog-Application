@@ -1,6 +1,4 @@
 package org.example.controller;
-
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.entity.Comment;
 import org.example.entity.Post;
